@@ -1,3 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SmartCaffe</string>
+    <!-- App Information -->
+    <string name="app_name">Smart Cafe</string>
+
+    <!-- Authentication -->
+    <string name="login">Masuk</string>
+    <string name="register">Daftar</string>
+    <string name="email">Email</string>
+    <string name="password">Kata Sandi</string>
+    <string name="confirm_password">Konfirmasi Kata Sandi</string>
+    <string name="login_button">Login</string>
+    <string name="register_button">Daftar Akun</string>
+    <string name="logout">Keluar</string>
+    <string name="welcome_back">Selamat Datang Kembali</string>
+    <string name="forgot_password">Lupa Kata Sandi?</string>
+
+    <!-- General States -->
+    <string name="loading">Memuat...</string>
+    <string name="error">Terjadi Kesalahan</string>
+    <string name="empty">Belum ada data</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="confirm">Konfirmasi</string>
+    <string name="success">Berhasil</string>
+    <string name="no_internet">Tidak ada koneksi internet</string>
+
+    <!-- Menu & Orders -->
+    <string name="menu">Menu Cafe</string>
+    <string name="cart">Keranjang</string>
+    <string name="order">Pesanan</string>
+    <string name="order_history">Riwayat Pesanan</string>
+    <string name="total">Total</string>
+    <string name="price">Harga</string>
+    <string name="quantity">Jumlah</string>
+    <string name="add_to_cart">Tambah ke Keranjang</string>
+    <string name="checkout">Bayar Sekarang</string>
+    <string name="payment">Pembayaran</string>
+    <string name="table_number">Nomor Meja</string>
+    <string name="notes">Catatan Pesanan</string>
+
+    <!-- Statuses -->
+    <string name="status_pending">Menunggu</string>
+    <string name="status_processing">Diproses</string>
+    <string name="status_completed">Selesai</string>
+    <string name="status_canceled">Dibatalkan</string>
+
+    <!-- Search & Filters -->
+    <string name="search_placeholder">Cari menu makanan atau minuman...</string>
+    <string name="category_all">Semua</string>
+    <string name="category_coffee">Kopi</string>
+    <string name="category_non_coffee">Non-Kopi</string>
+    <string name="category_food">Makanan</string>
+    <string name="category_snack">Cemilan</string>
 </resources>

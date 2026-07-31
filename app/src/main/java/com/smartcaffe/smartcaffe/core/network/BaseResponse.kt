@@ -1,4 +1,7 @@
 package com.smartcaffe.smartcaffe.core.network
 
-class BaseResponse {
-}
+data class BaseResponse<T>(
+    val success: Boolean,
+    val message: String,
+    val data: T?
+)
