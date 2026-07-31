@@ -21,24 +21,22 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.smartcaffe.smartcaffe.core.data.local.TokenDataStore
 import com.smartcaffe.smartcaffe.core.navigation.Screen
 import com.smartcaffe.smartcaffe.core.ui.components.SmartCafeLogo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 @Composable
 fun SplashScreen(
     navController: NavController,
-    tokenDataStore: TokenDataStore? = null // Inject dari Hilt nanti
+    viewModel: SplashViewModel = hiltViewModel()
 ) {
     val scale = remember { Animatable(0.5f) }
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        // Fade + Scale animation (~1.2s duration)
         launch {
             scale.animateTo(
                 targetValue = 1f,
@@ -58,16 +56,10 @@ fun SplashScreen(
             )
         }
 
-        // Check if user already login (preserving exact existing logic)
-        val token = runBlocking {
-            tokenDataStore?.getToken()
-        }
+        val isLoggedIn = viewModel.checkIsLoggedIn()
+        delay(1800)
 
-        // Total duration around 2 seconds
-        delay(2000)
-
-        // Navigate based on token (preserving exact existing logic)
-        if (token != null) {
+        if (isLoggedIn) {
             navController.navigate(Screen.Dashboard.route) {
                 popUpTo(Screen.Splash.route) { inclusive = true }
             }

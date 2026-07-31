@@ -1,11 +1,11 @@
 package com.smartcaffe.smartcaffe.core.network
 
-import javax.inject.Inject
-import javax.inject.Singleton
+import com.smartcaffe.smartcaffe.core.data.local.TokenDataStore
+import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
-import kotlinx.coroutines.runBlocking
-import com.smartcaffe.smartcaffe.core.data.local.TokenDataStore
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class AuthInterceptor @Inject constructor(
@@ -23,6 +23,15 @@ class AuthInterceptor @Inject constructor(
             chain.request()
         }
 
-        return chain.proceed(request)
+        val response = chain.proceed(request)
+
+        // Jika server mengembalikan HTTP 401 Unauthorized (Token Kadaluwarsa / Expired)
+        if (response.code == 401) {
+            runBlocking {
+                tokenDataStore.clearToken()
+            }
+        }
+
+        return response
     }
 }

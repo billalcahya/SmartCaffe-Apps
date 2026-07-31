@@ -6,21 +6,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,11 +24,9 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,11 +55,10 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Navigate ke dashboard saat login success
     LaunchedEffect(uiState.loginSuccess) {
         if (uiState.loginSuccess) {
             navController.navigate(Screen.Dashboard.route) {
-                popUpTo(Screen.Splash.route) { inclusive = true }
+                popUpTo(Screen.Login.route) { inclusive = true }
             }
         }
     }
@@ -112,23 +103,11 @@ fun LoginContent(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 1. App Logo (Slide from top)
+        // App Logo
         AnimatedVisibility(
             visible = startAnimation,
-            enter = fadeIn(
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 100,
-                    easing = FastOutSlowInEasing
-                )
-            ) + slideInVertically(
-                initialOffsetY = { -it / 2 },
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 100,
-                    easing = FastOutSlowInEasing
-                )
-            )
+            enter = fadeIn(animationSpec = tween(500, 100, FastOutSlowInEasing)) +
+                    slideInVertically(initialOffsetY = { -it / 2 }, animationSpec = tween(500, 100, FastOutSlowInEasing))
         ) {
             SmartCafeLogo(
                 logoSize = 88.dp,
@@ -138,36 +117,24 @@ fun LoginContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 2. Title & Subtitle (Fade in)
+        // Title & Subtitle
         AnimatedVisibility(
             visible = startAnimation,
-            enter = fadeIn(
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 250,
-                    easing = FastOutSlowInEasing
-                )
-            ) + slideInVertically(
-                initialOffsetY = { it / 3 },
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 250,
-                    easing = FastOutSlowInEasing
-                )
-            )
+            enter = fadeIn(animationSpec = tween(500, 250, FastOutSlowInEasing)) +
+                    slideInVertically(initialOffsetY = { it / 3 }, animationSpec = tween(500, 250, FastOutSlowInEasing))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Login to your Account",
+                    text = "Smart Cafe Enterprise",
                     style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-0.5).sp
                     ),
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Welcome back! Please enter your details.",
+                    text = "Masuk ke akun kasir & manajemen cafe Anda",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -176,32 +143,18 @@ fun LoginContent(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // 3. TextFields (Slide upward + Fade in)
+        // TextFields
         AnimatedVisibility(
             visible = startAnimation,
-            enter = fadeIn(
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 400,
-                    easing = FastOutSlowInEasing
-                )
-            ) + slideInVertically(
-                initialOffsetY = { it / 2 },
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 400,
-                    easing = FastOutSlowInEasing
-                )
-            )
+            enter = fadeIn(animationSpec = tween(500, 400, FastOutSlowInEasing)) +
+                    slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(500, 400, FastOutSlowInEasing))
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // Email Field
                 SmartCafeTextField(
-                    label = "Email",
+                    label = "Email / User ID",
                     value = uiState.email,
                     onValueChange = onEmailChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    errorMessage = null,
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Email,
@@ -213,14 +166,12 @@ fun LoginContent(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Password Field
                 SmartCafeTextField(
                     label = "Password",
                     value = uiState.password,
                     onValueChange = onPasswordChanged,
                     isPassword = !uiState.passwordVisible,
                     modifier = Modifier.fillMaxWidth(),
-                    errorMessage = null,
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Lock,
@@ -242,7 +193,6 @@ fun LoginContent(
                     }
                 )
 
-                // Error Message State
                 if (uiState.errorMessage != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -257,23 +207,11 @@ fun LoginContent(
 
         Spacer(modifier = Modifier.height(28.dp))
 
-        // 4. Large Sign In Button (Fade in)
+        // Solid Black Enterprise Button
         AnimatedVisibility(
             visible = startAnimation,
-            enter = fadeIn(
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 550,
-                    easing = FastOutSlowInEasing
-                )
-            ) + slideInVertically(
-                initialOffsetY = { it / 2 },
-                animationSpec = tween(
-                    durationMillis = 500,
-                    delayMillis = 550,
-                    easing = FastOutSlowInEasing
-                )
-            )
+            enter = fadeIn(animationSpec = tween(500, 550, FastOutSlowInEasing)) +
+                    slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(500, 550, FastOutSlowInEasing))
         ) {
             Button(
                 onClick = onLoginClick,
@@ -283,7 +221,8 @@ fun LoginContent(
                 shape = RoundedCornerShape(16.dp),
                 enabled = uiState.email.isNotBlank() && uiState.password.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(
@@ -296,6 +235,5 @@ fun LoginContent(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
-
     }
 }
