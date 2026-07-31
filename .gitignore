@@ -1,15 +1,44 @@
+# Built files & outputs
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+/build/
+app/build/
+/captures/
+/bin/
+
+# Gradle files
+.gradle/
+.gradle_home/
+
+# Kotlin cache
+.kotlin/
+
+# Android Studio & IntelliJ IDEA
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.idea/
+!.idea/copyright/
+!.idea/icon.png
+
+# Local configuration & secrets
 local.properties
+/local.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+
+# C/C++ native build outputs
+.externalNativeBuild/
+.cxx/
+/cmakeBuild/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+*.tmp
