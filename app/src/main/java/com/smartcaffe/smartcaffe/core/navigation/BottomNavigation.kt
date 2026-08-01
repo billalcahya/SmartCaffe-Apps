@@ -30,8 +30,11 @@ fun SmartCafeBottomNavigation(
     val navBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry.value?.destination?.route
 
-    // Hide bottom bar on Splash and Login screens
-    if (currentRoute == Screen.Splash.route || currentRoute == Screen.Login.route) {
+    // Hide bottom bar on Splash, Login, and Product Form screens
+    if (currentRoute == Screen.Splash.route || 
+        currentRoute == Screen.Login.route || 
+        currentRoute?.startsWith("products/form") == true
+    ) {
         return
     }
 
@@ -47,45 +50,51 @@ fun SmartCafeBottomNavigation(
                 .shadow(
                     elevation = 16.dp,
                     shape = CircleShape,
-                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    spotColor = Color.Black.copy(alpha = 0.35f),
+                    ambientColor = Color.Black.copy(alpha = 0.15f)
                 )
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        color = Color.White.copy(alpha = 0.15f)
                     ),
                     shape = CircleShape
                 ),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-            tonalElevation = 6.dp
+            color = Color(0xFF09090B),
+            tonalElevation = 0.dp
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                    .background(Color(0xFF09090B))
             ) {
-                BottomNavItem.items.forEach { item ->
-                    val isSelected = currentRoute == item.route
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BottomNavItem.items.forEach { item ->
+                        val isSelected = currentRoute == item.route
 
-                    SmartCafeBottomNavItem(
-                        item = item,
-                        isSelected = isSelected,
-                        onClick = {
-                            if (currentRoute != item.route) {
-                                navController.navigate(item.route) {
-                                    popUpTo(Screen.Dashboard.route) {
-                                        saveState = true
+                        SmartCafeBottomNavItem(
+                            item = item,
+                            isSelected = isSelected,
+                            onClick = {
+                                if (currentRoute != item.route) {
+                                    navController.navigate(item.route) {
+                                        popUpTo(Screen.Dashboard.route) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
                                 }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }

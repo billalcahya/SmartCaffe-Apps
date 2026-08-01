@@ -2,8 +2,8 @@ package com.smartcaffe.smartcaffe.core.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -11,13 +11,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -45,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,53 +102,36 @@ fun SmartCafeBottomNavItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // Bounce spring scale feedback on touch/press
+    // Smooth press scale feedback
     val itemScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.86f else if (isSelected) 1.04f else 1.0f,
+        targetValue = if (isPressed) 0.94f else 1.0f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
         ),
-        label = "ItemBounceScale"
+        label = "ItemScale"
     )
 
-    // Animated icon size transition (24dp -> 30dp)
-    val animatedIconSize by animateDpAsState(
-        targetValue = if (isSelected) 30.dp else 24.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "IconSizeSpring"
-    )
-
-    // Monochromatic Active Pill background (Solid Black in Light Theme, Solid White in Dark Theme)
+    // Strict Monochrome Color Transitions (White Capsule when selected, Transparent when unselected)
     val pillBackgroundColor by animateColorAsState(
         targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primary
+            Color.White
         } else {
             Color.Transparent
         },
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "PillBackgroundColor"
     )
 
-    // Monochromatic Icon color (Crisp White on active black capsule, Dark Charcoal Grey when inactive)
+    // Black Icon on White Capsule, Muted White Icon when unselected
     val iconColor by animateColorAsState(
         targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.onPrimary
+            Color(0xFF09090B)
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+            Color.White.copy(alpha = 0.55f)
         },
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "IconColor"
-    )
-
-    // Active pill shadow elevation
-    val pillElevation by animateDpAsState(
-        targetValue = if (isSelected) 6.dp else 0.dp,
-        animationSpec = tween(durationMillis = 300),
-        label = "PillElevation"
     )
 
     Box(
@@ -165,16 +141,6 @@ fun SmartCafeBottomNavItem(
                 scaleX = itemScale
                 scaleY = itemScale
             }
-            .then(
-                if (isSelected) {
-                    Modifier.shadow(
-                        elevation = pillElevation,
-                        shape = CircleShape,
-                        spotColor = Color.Black.copy(alpha = 0.20f),
-                        ambientColor = Color.Black.copy(alpha = 0.08f)
-                    )
-                } else Modifier
-            )
             .clip(CircleShape)
             .background(pillBackgroundColor)
             .clickable(
@@ -182,7 +148,7 @@ fun SmartCafeBottomNavItem(
                 indication = null,
                 onClick = onClick
             )
-            .padding(horizontal = if (isSelected) 18.dp else 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (isSelected) 16.dp else 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -193,31 +159,27 @@ fun SmartCafeBottomNavItem(
                 imageVector = item.icon,
                 contentDescription = item.title,
                 tint = iconColor,
-                modifier = Modifier.size(animatedIconSize)
+                modifier = Modifier.size(22.dp)
             )
 
-            // Animated Label (Fade In + Slide Up + Expand Horizontal)
+            // Fluid Expand Animation for Active Tab Label
             AnimatedVisibility(
                 visible = isSelected,
-                enter = fadeIn(animationSpec = tween(300)) +
-                        slideInVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { it / 2 } +
-                        expandHorizontally(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
-                        slideInHorizontally(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { -it / 3 },
-                exit = fadeOut(animationSpec = tween(200)) +
-                        slideOutVertically(animationSpec = tween(200)) { it / 2 } +
-                        shrinkHorizontally(animationSpec = tween(200)) +
-                        slideOutHorizontally(animationSpec = tween(200)) { -it / 3 }
+                enter = fadeIn(animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)) +
+                        expandHorizontally(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
+                exit = fadeOut(animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)) +
+                        shrinkHorizontally(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing))
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = item.title,
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 0.2.sp
                         ),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = Color(0xFF09090B),
                         maxLines = 1
                     )
                 }

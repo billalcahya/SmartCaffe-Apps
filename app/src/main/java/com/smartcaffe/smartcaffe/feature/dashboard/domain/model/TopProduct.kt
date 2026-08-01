@@ -4,5 +4,6 @@ data class TopProduct(
     val id: Int,
     val name: String,
     val salesCount: Int,
-    val imageUrl: String?
+    val price: Double = 0.0,
+    val imageUrl: String? = null
 )

@@ -9,7 +9,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("smart_cafe_prefs")
 
@@ -22,6 +24,8 @@ class TokenDataStore @Inject constructor(
         private val TOKEN_KEY = stringPreferencesKey("jwt_token")
         private val ROLE_KEY = stringPreferencesKey("user_role")
     }
+
+    val tokenFlow: Flow<String?> = context.dataStore.data.map { it[TOKEN_KEY] }
 
     suspend fun saveToken(token: String, role: String) {
         context.dataStore.edit { prefs ->

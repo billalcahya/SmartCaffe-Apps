@@ -134,11 +134,6 @@ fun DailyReportScreen(
                             Text("QRIS / GoPay / OVO")
                             Text("Rp 1.200.000 (35%)", fontWeight = FontWeight.Bold)
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Kartu Debit / Kredit")
-                            Text("Rp 400.000 (12%)", fontWeight = FontWeight.Bold)
-                        }
                     }
                 }
             }

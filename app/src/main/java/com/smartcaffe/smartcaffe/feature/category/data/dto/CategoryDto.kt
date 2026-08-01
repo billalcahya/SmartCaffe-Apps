@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class CategoryDto(
     @SerializedName("id") val id: String? = null,
+    @SerializedName("_id") val mongoId: String? = null,
     @SerializedName("name") val name: String? = null,
     @SerializedName("description") val description: String? = null,
     @SerializedName("product_count") val productCount: Int? = null,

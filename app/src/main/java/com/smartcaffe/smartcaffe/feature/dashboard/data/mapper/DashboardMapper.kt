@@ -25,7 +25,7 @@ fun KpiCardDto.toDomain(): KpiCard = KpiCard(
 )
 
 fun LowStockProductDto.toDomain(): LowStockProduct = LowStockProduct(
-    id = id ?: 0,
+    id = id?.toString() ?: "",
     name = name ?: "",
     currentStock = currentStock ?: 0,
     minStock = minStock ?: 0
@@ -35,6 +35,7 @@ fun TopProductDto.toDomain(): TopProduct = TopProduct(
     id = id ?: 0,
     name = name ?: "",
     salesCount = salesCount ?: 0,
+    price = price ?: 0.0,
     imageUrl = imageUrl
 )
 

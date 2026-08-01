@@ -12,6 +12,9 @@ data class TopProductDto(
     @SerializedName("sales_count")
     val salesCount: Int? = null,
 
+    @SerializedName("price")
+    val price: Double? = null,
+
     @SerializedName("image_url")
     val imageUrl: String? = null
 )

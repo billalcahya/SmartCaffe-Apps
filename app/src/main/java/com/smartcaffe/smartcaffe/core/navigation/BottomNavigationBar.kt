@@ -1,5 +1,14 @@
 package com.smartcaffe.smartcaffe.core.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,13 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -31,83 +38,84 @@ fun SmartCafeBottomNavigationBar(
     val navBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry.value?.destination?.route
 
-    // Hide bottom bar on Splash and Login screens
-    if (currentRoute == Screen.Splash.route || currentRoute == Screen.Login.route) {
-        return
-    }
+    val isVisible = currentRoute != Screen.Splash.route &&
+            currentRoute != Screen.Login.route &&
+            currentRoute?.startsWith("products/form") != true &&
+            currentRoute != Screen.Checkout.route &&
+            currentRoute != Screen.PaymentSuccess.route
 
-    Box(
+    AnimatedVisibility(
+        visible = isVisible,
+        enter = slideInVertically(
+            initialOffsetY = { height -> height * 2 },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        ) + fadeIn(animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)),
+        exit = slideOutVertically(
+            targetOffsetY = { height -> height * 2 },
+            animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+        ) + fadeOut(animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)),
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 20.dp),
-        contentAlignment = Alignment.BottomCenter
     ) {
-        // Ultra-Premium Monochrome Frosted Glass Floating Dock Container
-        Surface(
+        Box(
             modifier = Modifier
-                .height(80.dp)
-                .shadow(
-                    elevation = 20.dp,
-                    shape = RoundedCornerShape(40.dp),
-                    spotColor = Color.Black.copy(alpha = 0.12f),
-                    ambientColor = Color.Black.copy(alpha = 0.06f)
-                )
-                .border(
-                    border = BorderStroke(
-                        width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.65f),
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.50f)
-                            )
-                        )
-                    ),
-                    shape = RoundedCornerShape(40.dp)
-                ),
-            shape = RoundedCornerShape(40.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-            tonalElevation = 4.dp
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 20.dp),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            Box(
+            // High-Contrast Monochrome Obsidian Black Floating Dock
+            Surface(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.25f),
-                                Color.Transparent
-                            )
-                        )
+                    .height(68.dp)
+                    .shadow(
+                        elevation = 16.dp,
+                        shape = RoundedCornerShape(32.dp),
+                        spotColor = Color.Black.copy(alpha = 0.35f),
+                        ambientColor = Color.Black.copy(alpha = 0.15f)
                     )
+                    .border(
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
+                        shape = RoundedCornerShape(32.dp)
+                    ),
+                shape = RoundedCornerShape(32.dp),
+                color = Color(0xFF09090B)
             ) {
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        .background(Color(0xFF09090B))
                 ) {
-                    BottomNavItem.items.forEach { item ->
-                        val isSelected = currentRoute == item.route
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BottomNavItem.items.forEach { item ->
+                            val isSelected = currentRoute == item.route
 
-                        SmartCafeBottomNavItem(
-                            item = item,
-                            isSelected = isSelected,
-                            onClick = {
-                                if (currentRoute != item.route) {
-                                    val isNavigatingToDashboard = item.route == Screen.Dashboard.route
+                            SmartCafeBottomNavItem(
+                                item = item,
+                                isSelected = isSelected,
+                                onClick = {
+                                    if (currentRoute != item.route) {
+                                        val isNavigatingToDashboard = item.route == Screen.Dashboard.route
 
-                                    navController.navigate(item.route) {
-                                        popUpTo(Screen.Dashboard.route) {
-                                            saveState = !isNavigatingToDashboard
-                                            inclusive = isNavigatingToDashboard
+                                        navController.navigate(item.route) {
+                                            popUpTo(Screen.Dashboard.route) {
+                                                saveState = !isNavigatingToDashboard
+                                                inclusive = isNavigatingToDashboard
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = !isNavigatingToDashboard
                                         }
-                                        launchSingleTop = true
-                                        restoreState = !isNavigatingToDashboard
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

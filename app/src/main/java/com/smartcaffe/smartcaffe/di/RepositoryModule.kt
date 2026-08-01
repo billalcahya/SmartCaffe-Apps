@@ -1,22 +1,30 @@
 package com.smartcaffe.smartcaffe.di
 
+import android.content.Context
 import com.smartcaffe.smartcaffe.core.data.local.TokenDataStore
 import com.smartcaffe.smartcaffe.feature.auth.data.remote.AuthApiService
 import com.smartcaffe.smartcaffe.feature.auth.data.repository.AuthRepositoryImpl
 import com.smartcaffe.smartcaffe.feature.auth.domain.repository.AuthRepository
 import com.smartcaffe.smartcaffe.feature.category.data.remote.CategoryApiService
+import com.smartcaffe.smartcaffe.feature.category.data.repository.CategoryRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.category.domain.repository.CategoryRepository
 import com.smartcaffe.smartcaffe.feature.dashboard.data.remote.DashboardApiService
 import com.smartcaffe.smartcaffe.feature.dashboard.data.repository.DashboardRepositoryImpl
 import com.smartcaffe.smartcaffe.feature.dashboard.domain.repository.DashboardRepository
 import com.smartcaffe.smartcaffe.feature.inventory.data.remote.InventoryApiService
 import com.smartcaffe.smartcaffe.feature.product.data.remote.ProductApiService
+import com.smartcaffe.smartcaffe.feature.product.data.repository.ProductRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.product.domain.repository.ProductRepository
 import com.smartcaffe.smartcaffe.feature.profile.data.remote.ProfileApiService
 import com.smartcaffe.smartcaffe.feature.report.data.remote.ReportApiService
 import com.smartcaffe.smartcaffe.feature.transaction.data.remote.TransactionApiService
+import com.smartcaffe.smartcaffe.feature.transaction.data.repository.TransactionRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.transaction.domain.repository.TransactionRepository
 import com.smartcaffe.smartcaffe.feature.user.data.remote.UserApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
 import javax.inject.Singleton
@@ -49,15 +57,25 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideDashboardRepository(
-        apiService: DashboardApiService
+        apiService: DashboardApiService,
+        transactionRepository: TransactionRepository,
+        productRepository: ProductRepository
     ): DashboardRepository {
-        return DashboardRepositoryImpl(apiService)
+        return DashboardRepositoryImpl(apiService, transactionRepository, productRepository)
     }
 
     @Provides
     @Singleton
     fun provideCategoryApiService(retrofit: Retrofit): CategoryApiService {
         return retrofit.create(CategoryApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCategoryRepository(
+        apiService: CategoryApiService
+    ): CategoryRepository {
+        return CategoryRepositoryImpl(apiService)
     }
 
     @Provides
@@ -94,5 +112,23 @@ object RepositoryModule {
     @Singleton
     fun provideReportApiService(retrofit: Retrofit): ReportApiService {
         return retrofit.create(ReportApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProductRepository(
+        apiService: ProductApiService,
+        @ApplicationContext context: Context
+    ): ProductRepository {
+        return ProductRepositoryImpl(apiService, context)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideTransactionRepository(
+        apiService: TransactionApiService
+    ): TransactionRepository {
+        return TransactionRepositoryImpl(apiService)
     }
 }

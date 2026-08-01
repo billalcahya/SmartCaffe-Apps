@@ -13,3 +13,11 @@ data class ProductDto(
     @SerializedName("image_url") val imageUrl: String? = null,
     @SerializedName("is_active") val isActive: Boolean? = null
 )
+
+data class CategoryDto(
+    @SerializedName("id")
+    val id: Int,
+
+    @SerializedName("name")
+    val name: String
+)

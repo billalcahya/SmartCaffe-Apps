@@ -7,36 +7,36 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val LightColorScheme = lightColorScheme(
-    primary = MonoBlack,
-    onPrimary = MonoWhite,
-    primaryContainer = MonoBlack,
-    onPrimaryContainer = MonoWhite,
-    secondary = MonoBlack,
-    onSecondary = MonoWhite,
-    secondaryContainer = MonoSurfaceVariantLight,
-    onSecondaryContainer = MonoTextPrimaryLight,
-    tertiary = MonoTextSecondaryLight,
-    tertiaryContainer = MonoSurfaceVariantLight,
-    onTertiaryContainer = MonoTextPrimaryLight,
-    background = MonoOffWhite,
-    onBackground = MonoTextPrimaryLight,
-    surface = MonoWhite,
-    onSurface = MonoTextPrimaryLight,
-    surfaceVariant = MonoSurfaceVariantLight,
-    onSurfaceVariant = MonoTextSecondaryLight,
-    outline = MonoBorderLight,
-    outlineVariant = MonoBorderLight.copy(alpha = 0.5f),
-    error = MonoError,
-    onError = MonoWhite
+    primary = CoffeePrimary,
+    onPrimary = WarmSurface,
+    primaryContainer = CoffeePrimary,
+    onPrimaryContainer = WarmSurface,
+    secondary = CoffeeAccent,
+    onSecondary = WarmSurface,
+    secondaryContainer = WarmSurfaceVariant,
+    onSecondaryContainer = CharcoalTextPrimary,
+    tertiary = CharcoalTextSecondary,
+    tertiaryContainer = WarmSurfaceVariant,
+    onTertiaryContainer = CharcoalTextPrimary,
+    background = WarmBackground,
+    onBackground = CharcoalTextPrimary,
+    surface = WarmSurface,
+    onSurface = CharcoalTextPrimary,
+    surfaceVariant = WarmSurfaceVariant,
+    onSurfaceVariant = CharcoalTextSecondary,
+    outline = WarmBorder,
+    outlineVariant = WarmBorder.copy(alpha = 0.6f),
+    error = StatusOutOfStockText,
+    onError = WarmSurface
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = MonoWhite,
-    onPrimary = MonoBlack,
-    primaryContainer = MonoWhite,
-    onPrimaryContainer = MonoBlack,
-    secondary = MonoWhite,
-    onSecondary = MonoBlack,
+    primary = MonoDarkTextPrimary,
+    onPrimary = MonoDarkBackground,
+    primaryContainer = MonoDarkTextPrimary,
+    onPrimaryContainer = MonoDarkBackground,
+    secondary = CoffeeAccent,
+    onSecondary = MonoDarkBackground,
     secondaryContainer = MonoDarkSurfaceVariant,
     onSecondaryContainer = MonoDarkTextPrimary,
     tertiary = MonoDarkTextSecondary,
@@ -50,8 +50,8 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = MonoDarkTextSecondary,
     outline = MonoDarkBorder,
     outlineVariant = MonoDarkBorder.copy(alpha = 0.5f),
-    error = MonoError,
-    onError = MonoWhite
+    error = StatusOutOfStockText,
+    onError = MonoDarkSurface
 )
 
 @Composable

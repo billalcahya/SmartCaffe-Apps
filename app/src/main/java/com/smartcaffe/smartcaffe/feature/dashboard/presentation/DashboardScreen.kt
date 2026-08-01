@@ -29,10 +29,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.text.style.TextOverflow
+import com.smartcaffe.smartcaffe.core.ui.utils.toRupiahFormat
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Coffee
@@ -101,6 +105,10 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadDashboard()
+    }
 
     Scaffold(
         containerColor = PosBackground,
@@ -324,13 +332,133 @@ fun PremiumDashboardContent(
                         label = "LOW STOCK",
                         value = lowStockCount,
                         buttonText = "Restock Now",
+                        onClick = { navController.navigate(Screen.ProductList.route) },
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
         }
 
-        // 4. Quick Action Section (1 Button per Row Vertical Layout)
+        // 4. Perlu Restock Products Section
+        item {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "PERLU RESTOCK (${dashboardData.lowStockProducts.size})",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            letterSpacing = 1.4.sp
+                        ),
+                        color = PosRed
+                    )
+
+                    Text(
+                        text = "Ke Katalog Produk →",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        ),
+                        color = PosTextDark,
+                        modifier = Modifier.clickable {
+                            navController.navigate(Screen.ProductList.route)
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (dashboardData.lowStockProducts.isEmpty()) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, PosBorder, RoundedCornerShape(16.dp)),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = PosSurface)
+                    ) {
+                        Text(
+                            text = "Semua stok produk masih aman 👍",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium.copy(color = PosTextGrey)
+                        )
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        dashboardData.lowStockProducts.forEach { item ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, PosRed.copy(alpha = 0.20f), RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        navController.navigate(Screen.ProductList.route)
+                                    },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = PosRed.copy(alpha = 0.04f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = item.name,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = PosTextDark
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = if (item.currentStock <= 0) "Stok Habis (0)" else "Sisa Stok: ${item.currentStock} Pcs",
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = PosRed
+                                            )
+                                        )
+                                    }
+
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = PosTextDark,
+                                        modifier = Modifier.clickable {
+                                            navController.navigate(Screen.ProductList.route)
+                                        }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Add,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = "Restock",
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 11.sp
+                                                ),
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Quick Action Section (1 Button per Row Vertical Layout)
         item {
             Column {
                 Text(
@@ -400,16 +528,18 @@ fun PremiumDashboardContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (dashboardData.recentTransactions.isNotEmpty()) {
-                        dashboardData.recentTransactions.take(3).forEach { transaction ->
+                        dashboardData.recentTransactions.take(5).forEach { transaction ->
+                            val invoiceStr = if (transaction.id > 0) "#INV-${transaction.id}" else "#INV-1001"
                             RecentTransactionRow(
-                                invoice = "#INV-${transaction.id}",
-                                time = transaction.createdAt,
-                                price = "Rp ${transaction.totalAmount.toInt()}",
-                                status = if (transaction.id % 2 == 0) "Completed" else "Pending"
+                                invoice = invoiceStr,
+                                time = if (transaction.createdAt.isNotBlank()) transaction.createdAt else "Baru saja",
+                                price = transaction.totalAmount.toRupiahFormat(),
+                                status = "Completed",
+                                itemCount = transaction.itemCount
                             )
                         }
                     } else {
@@ -436,7 +566,7 @@ fun PremiumDashboardContent(
         item {
             Column {
                 Text(
-                    text = "Best Sellers",
+                    text = "Produk Terlaris",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
@@ -450,17 +580,13 @@ fun PremiumDashboardContent(
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
                     if (dashboardData.topProducts.isNotEmpty()) {
-                        items(dashboardData.topProducts) { product ->
-                            val defaultImg = if (product.name.contains("Croissant", ignoreCase = true)) {
-                                "C:\\Users\\Billal\\.gemini\\antigravity-cli\\brain\\40b2b466-57a1-49fa-adbd-9f3ce165114d\\butter_croissant_1785462537522.jpg"
-                            } else {
-                                "C:\\Users\\Billal\\.gemini\\antigravity-cli\\brain\\40b2b466-57a1-49fa-adbd-9f3ce165114d\\vanilla_latte_1785462525996.jpg"
-                            }
+                        itemsIndexed(dashboardData.topProducts) { index, product ->
                             BestSellerProductCard(
+                                rank = index + 1,
                                 name = product.name,
-                                subtitle = "${product.salesCount} Sold this week",
-                                price = "Rp 0",
-                                imagePath = product.imageUrl ?: defaultImg
+                                subtitle = "${product.salesCount} Terjual",
+                                price = if (product.price > 0) product.price.toRupiahFormat() else "Rp 25.000",
+                                imageUrl = product.imageUrl
                             )
                         }
                     } else {
@@ -559,11 +685,13 @@ fun LowStockBentoCard(
     label: String,
     value: String,
     buttonText: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
-            .border(1.dp, PosRed.copy(alpha = 0.30f), RoundedCornerShape(16.dp)),
+            .border(1.dp, PosRed.copy(alpha = 0.30f), RoundedCornerShape(16.dp))
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = PosRed.copy(alpha = 0.08f))
     ) {
@@ -596,7 +724,7 @@ fun LowStockBentoCard(
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = PosRed,
-                modifier = Modifier.clickable { /* Restock Action */ }
+                modifier = Modifier.clickable { onClick() }
             ) {
                 Text(
                     text = buttonText,
@@ -691,9 +819,10 @@ fun RecentTransactionRow(
     invoice: String,
     time: String,
     price: String,
-    status: String
+    status: String,
+    itemCount: Int = 1
 ) {
-    val isCompleted = status.equals("Completed", ignoreCase = true)
+    val isCompleted = status.equals("Completed", ignoreCase = true) || status.equals("Sukses", ignoreCase = true)
 
     Card(
         modifier = Modifier
@@ -706,71 +835,85 @@ fun RecentTransactionRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Left section: Icon + Invoice & Details with weight(1f) to prevent text squeezing!
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFFF4F4F5)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Coffee,
+                        imageVector = Icons.Default.Receipt,
                         contentDescription = null,
                         tint = PosTextDark,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = invoice,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         ),
-                        color = PosTextDark
+                        color = PosTextDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = time,
+                        text = "$itemCount Item • $time",
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 12.sp
                         ),
-                        color = PosTextGrey
+                        color = PosTextGrey,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Right section: Price & Status Badge aligned cleanly to the end
+            Column(
+                horizontalAlignment = Alignment.End
+            ) {
                 Text(
                     text = price,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp
+                        fontSize = 15.sp
                     ),
-                    color = PosTextDark
+                    color = PosTextDark,
+                    maxLines = 1
                 )
-
-                Spacer(modifier = Modifier.width(10.dp))
-
+                Spacer(modifier = Modifier.height(4.dp))
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isCompleted) PosGreen else PosGold
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (isCompleted) PosGreen.copy(alpha = 0.12f) else PosGold.copy(alpha = 0.2f),
+                    border = BorderStroke(1.dp, if (isCompleted) PosGreen.copy(alpha = 0.4f) else PosGold)
                 ) {
                     Text(
-                        text = status,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        text = if (isCompleted) "Selesai" else "Pending",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
                         ),
-                        color = if (isCompleted) Color.White else PosTextDark
+                        color = if (isCompleted) PosGreen else PosTextDark
                     )
                 }
             }
@@ -778,17 +921,18 @@ fun RecentTransactionRow(
     }
 }
 
-// Best Seller Product Card
+// Best Seller Product Card Composable
 @Composable
 fun BestSellerProductCard(
+    rank: Int,
     name: String,
     subtitle: String,
     price: String,
-    imagePath: String
+    imageUrl: String?
 ) {
     Card(
         modifier = Modifier
-            .width(240.dp)
+            .width(220.dp)
             .border(1.dp, PosBorder, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = PosSurface),
@@ -801,37 +945,82 @@ fun BestSellerProductCard(
                     .height(130.dp)
                     .background(Color(0xFFF4F4F5))
             ) {
-                if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+                if (!imageUrl.isNullOrBlank() && (imageUrl.startsWith("http://") || imageUrl.startsWith("https://"))) {
                     AsyncImage(
-                        model = imagePath,
+                        model = imageUrl,
+                        contentDescription = name,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (!imageUrl.isNullOrBlank() && File(imageUrl).exists()) {
+                    AsyncImage(
+                        model = File(imageUrl),
                         contentDescription = name,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    AsyncImage(
-                        model = File(imagePath),
-                        contentDescription = name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFFE4E4E7)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Coffee,
+                            contentDescription = null,
+                            tint = PosTextGrey,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
                 }
 
-                // Floating Cream/Gold Price Badge
+                // Rank Badge (#1 Terlaris, #2 Terlaris)
                 Surface(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .padding(10.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = PosBlack,
+                    shadowElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = PosGold,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "#$rank Terlaris",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp
+                            ),
+                            color = Color.White
+                        )
+                    }
+                }
+
+                // Floating Price Badge
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(10.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = PosGold,
                     shadowElevation = 2.dp
                 ) {
                     Text(
                         text = price,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 13.sp
+                            fontSize = 12.sp
                         ),
                         color = PosTextDark
                     )
@@ -841,37 +1030,36 @@ fun BestSellerProductCard(
             Column(
                 modifier = Modifier.padding(14.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        ),
-                        color = PosTextDark
-                    )
-
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = "Star Rating",
-                        tint = PosGreen,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    ),
+                    color = PosTextDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 12.sp
-                    ),
-                    color = PosTextGrey
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.TrendingUp,
+                        contentDescription = null,
+                        tint = PosGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp
+                        ),
+                        color = PosGreen
+                    )
+                }
             }
         }
     }
