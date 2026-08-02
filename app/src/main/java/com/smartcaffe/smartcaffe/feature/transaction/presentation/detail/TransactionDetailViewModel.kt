@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartcaffe.smartcaffe.core.network.ApiResult
 import com.smartcaffe.smartcaffe.feature.transaction.domain.usecase.GetTransactionDetailUseCase
+import com.smartcaffe.smartcaffe.feature.transaction.domain.usecase.VoidTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class TransactionDetailViewModel @Inject constructor(
     private val getTransactionDetailUseCase: GetTransactionDetailUseCase,
+    private val voidTransactionUseCase: VoidTransactionUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -54,5 +56,39 @@ class TransactionDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun voidTransaction() {
+        val targetId = transactionId ?: _uiState.value.transaction?.id ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isVoiding = true, voidErrorMessage = null, voidSuccessMessage = null) }
+
+            val result = voidTransactionUseCase(targetId)
+
+            when (result) {
+                is ApiResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isVoiding = false,
+                            voidSuccessMessage = "Transaksi berhasil dibatalkan (void)",
+                            transaction = it.transaction?.copy(status = "void")
+                        )
+                    }
+                }
+                is ApiResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isVoiding = false,
+                            voidErrorMessage = result.message
+                        )
+                    }
+                }
+                is ApiResult.Loading -> {}
+            }
+        }
+    }
+
+    fun clearVoidMessages() {
+        _uiState.update { it.copy(voidSuccessMessage = null, voidErrorMessage = null) }
     }
 }

@@ -5,7 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartcaffe.smartcaffe.core.network.ApiResult
 import com.smartcaffe.smartcaffe.feature.category.domain.usecase.GetCategoriesUseCase
+import com.smartcaffe.smartcaffe.feature.inventory.domain.repository.InventoryRepository
+import com.smartcaffe.smartcaffe.feature.product.data.dto.RecipeRequestItemDto
 import com.smartcaffe.smartcaffe.feature.product.domain.model.Product
+import com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem
+import com.smartcaffe.smartcaffe.feature.product.domain.repository.ProductRepository
 import com.smartcaffe.smartcaffe.feature.product.domain.usecase.CreateProductUseCase
 import com.smartcaffe.smartcaffe.feature.product.domain.usecase.GetProductByIdUseCase
 import com.smartcaffe.smartcaffe.feature.product.domain.usecase.UpdateProductUseCase
@@ -22,7 +26,9 @@ class ProductFormViewModel @Inject constructor(
     private val createProductUseCase: CreateProductUseCase,
     private val updateProductUseCase: UpdateProductUseCase,
     private val getProductByIdUseCase: GetProductByIdUseCase,
-    private val getCategoriesUseCase: GetCategoriesUseCase
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val productRepository: ProductRepository,
+    private val inventoryRepository: InventoryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProductFormUiState())
@@ -32,10 +38,18 @@ class ProductFormViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
-            // Fetch dynamic categories from API
+            // Fetch dynamic categories
             val categoriesResult = getCategoriesUseCase()
             val categories = if (categoriesResult is ApiResult.Success) {
                 categoriesResult.data
+            } else {
+                emptyList()
+            }
+
+            // Fetch available raw materials for recipe composition
+            val rawMaterialsResult = inventoryRepository.getRawMaterials()
+            val availableRawMaterials = if (rawMaterialsResult is ApiResult.Success) {
+                rawMaterialsResult.data
             } else {
                 emptyList()
             }
@@ -45,12 +59,16 @@ class ProductFormViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        categories = categories
+                        categories = categories,
+                        availableRawMaterials = availableRawMaterials
                     )
                 }
             } else {
-                // Mode edit
+                // Mode edit - fetch product & recipe
                 val productResult = getProductByIdUseCase(id)
+                val recipeResult = productRepository.getProductRecipe(id)
+                val recipeItems = if (recipeResult is ApiResult.Success) recipeResult.data else emptyList()
+
                 _uiState.update { state ->
                     when (productResult) {
                         is ApiResult.Success -> {
@@ -67,17 +85,21 @@ class ProductFormViewModel @Inject constructor(
                                 price = product.price.toInt().toString(),
                                 stock = product.stock.toString(),
                                 description = product.description ?: "",
-                                categories = categories
+                                categories = categories,
+                                availableRawMaterials = availableRawMaterials,
+                                recipeItems = recipeItems
                             )
                         }
                         is ApiResult.Error -> state.copy(
                             isLoading = false,
                             errorMessage = productResult.message,
-                            categories = categories
+                            categories = categories,
+                            availableRawMaterials = availableRawMaterials
                         )
                         else -> state.copy(
                             isLoading = false,
-                            categories = categories
+                            categories = categories,
+                            availableRawMaterials = availableRawMaterials
                         )
                     }
                 }
@@ -108,6 +130,65 @@ class ProductFormViewModel @Inject constructor(
 
     fun onImageSelected(uri: Uri) {
         _uiState.update { it.copy(imageUri = uri) }
+    }
+
+    // Recipe Dialog Management
+    fun showAddRecipeDialog() {
+        _uiState.update { it.copy(
+            showAddRecipeDialog = true,
+            selectedRawMaterialId = "",
+            recipeAmount = ""
+        ) }
+    }
+
+    fun hideAddRecipeDialog() {
+        _uiState.update { it.copy(showAddRecipeDialog = false) }
+    }
+
+    fun onRawMaterialSelected(rawMaterialId: String) {
+        _uiState.update { it.copy(selectedRawMaterialId = rawMaterialId) }
+    }
+
+    fun onRecipeAmountChanged(amount: String) {
+        _uiState.update { it.copy(recipeAmount = amount) }
+    }
+
+    fun addRecipeItem() {
+        val state = _uiState.value
+        val rawMaterial = state.availableRawMaterials.find { it.id == state.selectedRawMaterialId }
+        if (rawMaterial == null) {
+            _uiState.update { it.copy(errorMessage = "Pilih bahan baku terlebih dahulu") }
+            return
+        }
+        val amount = state.recipeAmount.toDoubleOrNull()
+        if (amount == null || amount <= 0.0) {
+            _uiState.update { it.copy(errorMessage = "Jumlah takaran harus lebih dari 0") }
+            return
+        }
+
+        val newItem = RecipeItem(
+            id = "",
+            productId = state.product?.id ?: "",
+            rawMaterialId = rawMaterial.id,
+            rawMaterialName = rawMaterial.name,
+            unit = rawMaterial.unit,
+            amount = amount
+        )
+
+        // Filter out duplicate raw material if already added
+        val updatedList = state.recipeItems.filterNot { it.rawMaterialId == rawMaterial.id } + newItem
+        _uiState.update { it.copy(
+            recipeItems = updatedList,
+            showAddRecipeDialog = false,
+            selectedRawMaterialId = "",
+            recipeAmount = ""
+        ) }
+    }
+
+    fun removeRecipeItem(item: RecipeItem) {
+        _uiState.update { state ->
+            state.copy(recipeItems = state.recipeItems.filterNot { it.rawMaterialId == item.rawMaterialId })
+        }
     }
 
     fun saveProduct() {
@@ -142,25 +223,37 @@ class ProductFormViewModel @Inject constructor(
             )
 
             val result = if (state.product == null) {
-                // Create
                 createProductUseCase(product = product, imageUri = state.imageUri)
             } else {
-                // Update
                 updateProductUseCase(id = state.product.id, product = product, imageUri = state.imageUri)
             }
 
-            _uiState.update { state ->
-                when (result) {
-                    is ApiResult.Success -> state.copy(
-                        isSaving = false,
-                        saveSuccess = true
-                    )
-                    is ApiResult.Error -> state.copy(
-                        isSaving = false,
-                        errorMessage = result.message
-                    )
-                    else -> state
+            when (result) {
+                is ApiResult.Success -> {
+                    val savedProduct = result.data
+                    // Save BOM Recipe if items are present
+                    if (state.recipeItems.isNotEmpty()) {
+                        val recipeDtos = state.recipeItems.map {
+                            RecipeRequestItemDto(rawMaterialId = it.rawMaterialId, amount = it.amount)
+                        }
+                        productRepository.saveProductRecipe(savedProduct.id, recipeDtos)
+                    }
+                    _uiState.update { state ->
+                        state.copy(
+                            isSaving = false,
+                            saveSuccess = true
+                        )
+                    }
                 }
+                is ApiResult.Error -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isSaving = false,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+                else -> {}
             }
         }
     }

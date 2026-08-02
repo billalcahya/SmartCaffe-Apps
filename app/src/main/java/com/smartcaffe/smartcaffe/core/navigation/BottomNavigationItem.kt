@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PointOfSale
@@ -45,6 +46,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.outlined.Inventory2
 
 sealed class BottomNavItem(
     val route: String,
@@ -73,22 +77,43 @@ sealed class BottomNavItem(
         index = 2
     )
 
+    data object Category : BottomNavItem(
+        route = Screen.CategoryList.route,
+        title = "Kategori",
+        icon = Icons.AutoMirrored.Rounded.List,
+        index = 3
+    )
+
+    data object Inventory : BottomNavItem(
+        route = Screen.Inventory.route,
+        title = "Stok",
+        icon = Icons.Outlined.Inventory2,
+        index = 4
+    )
+
+    data object Transactions : BottomNavItem(
+        route = Screen.TransactionHistory.route,
+        title = "Transaksi",
+        icon = Icons.AutoMirrored.Rounded.ReceiptLong,
+        index = 5
+    )
+
     data object Report : BottomNavItem(
         route = Screen.ReportDaily.route,
         title = "Laporan",
         icon = Icons.Rounded.Assessment,
-        index = 3
+        index = 6
     )
 
     data object Profile : BottomNavItem(
         route = Screen.Profile.route,
         title = "Profil",
         icon = Icons.Rounded.Person,
-        index = 4
+        index = 7
     )
 
     companion object {
-        val items = listOf(Dashboard, POS, Product, Report, Profile)
+        val items = listOf(Dashboard, POS, Product, Category, Inventory, Transactions, Report, Profile)
     }
 }
 

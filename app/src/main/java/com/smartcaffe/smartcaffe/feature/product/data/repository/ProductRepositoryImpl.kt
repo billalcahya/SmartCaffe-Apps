@@ -5,11 +5,15 @@ import android.net.Uri
 import com.google.gson.Gson
 import com.smartcaffe.smartcaffe.core.network.ApiResult
 import com.smartcaffe.smartcaffe.core.network.BaseResponse
+import com.smartcaffe.smartcaffe.feature.product.data.dto.RecipeRequestItemDto
+import com.smartcaffe.smartcaffe.feature.product.data.dto.SaveRecipeRequestDto
 import com.smartcaffe.smartcaffe.feature.product.data.mapper.toDomain
 import com.smartcaffe.smartcaffe.feature.product.data.remote.ProductApiService
 import com.smartcaffe.smartcaffe.feature.product.domain.model.PaginationMeta
 import com.smartcaffe.smartcaffe.feature.product.domain.model.Product
 import com.smartcaffe.smartcaffe.feature.product.domain.model.ProductListResult
+import com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem
+import com.smartcaffe.smartcaffe.feature.product.domain.model.toDomain
 import com.smartcaffe.smartcaffe.feature.product.domain.repository.ProductRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -145,6 +149,39 @@ class ProductRepositoryImpl @Inject constructor(
                 is ApiResult.Success -> ApiResult.Success(Unit)
                 is ApiResult.Error -> ApiResult.Error(response.message)
                 is ApiResult.Loading -> ApiResult.Loading
+            }
+        }
+    }
+
+    override suspend fun getProductRecipe(productId: String): ApiResult<List<RecipeItem>> {
+        return withContext(Dispatchers.IO) {
+            safeApiCall { productApiService.getProductRecipe(productId) }
+                .mapData { list -> list.map { it.toDomain() } }
+        }
+    }
+
+    override suspend fun saveProductRecipe(
+        productId: String,
+        items: List<RecipeRequestItemDto>
+    ): ApiResult<List<RecipeItem>> {
+        return withContext(Dispatchers.IO) {
+            val req = SaveRecipeRequestDto(items = items)
+            safeApiCall { productApiService.saveProductRecipe(productId, req) }
+                .mapData { list -> list.map { it.toDomain() } }
+        }
+    }
+
+    override suspend fun deleteProductRecipe(productId: String): ApiResult<Unit> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = productApiService.deleteProductRecipe(productId)
+                if (response.isSuccessful && response.body()?.success == true) {
+                    ApiResult.Success(Unit)
+                } else {
+                    ApiResult.Error(response.body()?.message ?: "Gagal menghapus resep BOM")
+                }
+            } catch (e: Exception) {
+                ApiResult.Error(e.message ?: "Terjadi kesalahan")
             }
         }
     }

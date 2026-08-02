@@ -16,4 +16,6 @@ interface TransactionRepository {
         paymentMethod: String = "cash",
         notes: String? = null
     ): ApiResult<CreateTransactionResponse>
+
+    suspend fun voidTransaction(id: String): ApiResult<Unit>
 }

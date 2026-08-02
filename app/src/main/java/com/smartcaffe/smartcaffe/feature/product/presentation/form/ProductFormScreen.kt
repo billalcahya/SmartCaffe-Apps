@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Description
@@ -113,6 +114,18 @@ fun ProductFormScreen(
         }
     }
 
+    if (uiState.showAddRecipeDialog) {
+        AddRecipeDialog(
+            rawMaterials = uiState.availableRawMaterials,
+            selectedRawMaterialId = uiState.selectedRawMaterialId,
+            recipeAmount = uiState.recipeAmount,
+            onRawMaterialSelected = viewModel::onRawMaterialSelected,
+            onAmountChanged = viewModel::onRecipeAmountChanged,
+            onAdd = viewModel::addRecipeItem,
+            onDismiss = viewModel::hideAddRecipeDialog
+        )
+    }
+
     Scaffold(
         containerColor = WarmBackground,
         topBar = {
@@ -141,6 +154,8 @@ fun ProductFormScreen(
                 onStockChanged = viewModel::onStockChanged,
                 onDescriptionChanged = viewModel::onDescriptionChanged,
                 onImageSelected = viewModel::onImageSelected,
+                onShowAddRecipeDialog = viewModel::showAddRecipeDialog,
+                onRemoveRecipeItem = viewModel::removeRecipeItem,
                 modifier = Modifier.padding(padding)
             )
         }
@@ -211,6 +226,8 @@ fun ProductFormContent(
     onStockChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onImageSelected: (Uri) -> Unit,
+    onShowAddRecipeDialog: () -> Unit = {},
+    onRemoveRecipeItem: (com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var categoryExpanded by remember { mutableStateOf(false) }
@@ -470,7 +487,152 @@ fun ProductFormContent(
             }
         }
 
-        // 6. Section Card: Deskripsi Produk
+        // 6. Section Card: Resep BOM (Bahan Baku)
+        FormSectionCard(
+            title = "Resep BOM (Komposisi Bahan Baku)",
+            icon = Icons.Outlined.Inventory2
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Konfigurasi resep takaran bahan baku fisik per porsi. Stok bahan baku fisik akan otomatis berkurang setiap terjadi transaksi menu ini.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                    color = CharcoalTextSecondary
+                )
+
+                if (uiState.recipeItems.isEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = WarmSurfaceVariant,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, WarmBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = CharcoalTextMuted,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Belum ada komposisi bahan baku. Porsi akan menggunakan stok produk biasa.",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                color = CharcoalTextSecondary
+                            )
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        uiState.recipeItems.forEach { recipe ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color.White,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5E7EB))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(36.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFFEF3C7)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Inventory2,
+                                                contentDescription = null,
+                                                tint = CoffeePrimary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+
+                                        Column {
+                                            Text(
+                                                text = recipe.rawMaterialName,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                                                color = CharcoalTextPrimary
+                                            )
+                                            Text(
+                                                text = "Komposisi per porsi",
+                                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                                color = CharcoalTextMuted
+                                            )
+                                        }
+                                    }
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(0xFFF3F4F6),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5E7EB))
+                                        ) {
+                                            Text(
+                                                text = "${recipe.amount} ${recipe.unit}",
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                                style = MaterialTheme.typography.labelMedium.copy(
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontSize = 12.5.sp
+                                                ),
+                                                color = CoffeePrimary
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = { onRemoveRecipeItem(recipe) },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Hapus Takaran",
+                                                tint = Color(0xFFEF4444),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = onShowAddRecipeDialog,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF111827),
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Tambah Takaran Bahan Baku",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = Color.White)
+                    )
+                }
+            }
+        }
+
+        // 7. Section Card: Deskripsi Produk
         FormSectionCard(
             title = "Deskripsi Produk",
             icon = Icons.Outlined.Description
@@ -653,3 +815,181 @@ private fun textFieldCustomColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = CharcoalTextPrimary,
     unfocusedTextColor = CharcoalTextPrimary
 )
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddRecipeDialog(
+    rawMaterials: List<com.smartcaffe.smartcaffe.feature.inventory.domain.model.RawMaterial>,
+    selectedRawMaterialId: String,
+    recipeAmount: String,
+    onRawMaterialSelected: (String) -> Unit,
+    onAmountChanged: (String) -> Unit,
+    onAdd: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var rawMaterialExpanded by remember { mutableStateOf(false) }
+    val selectedRawMaterial = rawMaterials.find { it.id == selectedRawMaterialId }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = Color.White,
+            shadowElevation = 16.dp,
+            modifier = Modifier.fillMaxWidth(0.95f)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0xFFFEF3C7)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Inventory2,
+                                contentDescription = null,
+                                tint = CoffeePrimary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Text(
+                            text = "Tambah Komposisi BOM",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                            color = CharcoalTextPrimary
+                        )
+                    }
+
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Tutup", tint = CharcoalTextMuted)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                ExposedDropdownMenuBox(
+                    expanded = rawMaterialExpanded,
+                    onExpandedChange = { rawMaterialExpanded = !rawMaterialExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = selectedRawMaterial?.let { "${it.name} (${it.unit})" } ?: "Pilih Bahan Baku Fisik",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Bahan Baku") },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Inventory2,
+                                contentDescription = null,
+                                tint = CoffeePrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                tint = CharcoalTextSecondary
+                            )
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = textFieldCustomColors(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = rawMaterialExpanded,
+                        onDismissRequest = { rawMaterialExpanded = false },
+                        containerColor = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5E7EB))
+                    ) {
+                        if (rawMaterials.isEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("Belum ada bahan baku tersedia", color = CharcoalTextSecondary) },
+                                onClick = { rawMaterialExpanded = false }
+                            )
+                        } else {
+                            rawMaterials.forEach { raw ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(raw.name, fontWeight = FontWeight.Bold, color = CharcoalTextPrimary)
+                                            Text("Stok: ${raw.quantity} ${raw.unit}", fontSize = 11.sp, color = CharcoalTextSecondary)
+                                        }
+                                    },
+                                    onClick = {
+                                        onRawMaterialSelected(raw.id)
+                                        rawMaterialExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                OutlinedTextField(
+                    value = recipeAmount,
+                    onValueChange = onAmountChanged,
+                    label = { Text("Jumlah Takaran Per Porsi") },
+                    placeholder = { Text("cth: 18") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = textFieldCustomColors(),
+                    suffix = {
+                        selectedRawMaterial?.let {
+                            Text(it.unit, fontWeight = FontWeight.Bold, color = CoffeePrimary)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        Text("Batal", fontWeight = FontWeight.Bold, color = CharcoalTextSecondary)
+                    }
+
+                    Button(
+                        onClick = onAdd,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF111827),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .height(48.dp)
+                    ) {
+                        Text("Tambahkan", fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}

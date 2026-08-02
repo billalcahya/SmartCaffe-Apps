@@ -12,13 +12,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -42,7 +45,10 @@ fun SmartCafeBottomNavigationBar(
             currentRoute != Screen.Login.route &&
             currentRoute?.startsWith("products/form") != true &&
             currentRoute != Screen.Checkout.route &&
-            currentRoute != Screen.PaymentSuccess.route
+            currentRoute != Screen.PaymentSuccess.route &&
+            currentRoute != Screen.UserList.route
+
+    val scrollState = rememberScrollState()
 
     AnimatedVisibility(
         visible = isVisible,
@@ -65,7 +71,7 @@ fun SmartCafeBottomNavigationBar(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
-            // High-Contrast Monochrome Obsidian Black Floating Dock
+            // High-Contrast Monochrome Obsidian Black Floating Dock with Horizontal Scroll
             Surface(
                 modifier = Modifier
                     .height(68.dp)
@@ -85,17 +91,21 @@ fun SmartCafeBottomNavigationBar(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFF09090B))
+                        .background(Color(0xFF09090B)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
+                            .fillMaxHeight()
+                            .horizontalScroll(scrollState)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         BottomNavItem.items.forEach { item ->
-                            val isSelected = currentRoute == item.route
+                            val isSelected = currentRoute == item.route ||
+                                    (item == BottomNavItem.Report && currentRoute == Screen.ReportMonthly.route) ||
+                                    (item == BottomNavItem.Transactions && currentRoute?.startsWith("transactions") == true)
 
                             SmartCafeBottomNavItem(
                                 item = item,

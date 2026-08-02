@@ -151,6 +151,9 @@ fun ProductListScreen(
                     onProductClick = { productId ->
                         navController.navigate(Screen.ProductForm.createRoute(productId))
                     },
+                    onManageCategoriesClick = {
+                        navController.navigate(Screen.CategoryList.route)
+                    },
                     onLoadMore = viewModel::loadMore,
                     onDeleteProduct = viewModel::deleteProduct,
                     onRestockProduct = viewModel::openRestockDialog
@@ -178,6 +181,7 @@ fun ProductListContent(
     onSearchChanged: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onProductClick: (String) -> Unit,
+    onManageCategoriesClick: () -> Unit,
     onLoadMore: () -> Unit,
     onDeleteProduct: (String) -> Unit,
     onRestockProduct: (com.smartcaffe.smartcaffe.feature.product.domain.model.Product) -> Unit
@@ -263,7 +267,8 @@ fun ProductListContent(
         CategoryFilterRow(
             categories = uiState.categories,
             selectedCategoryId = uiState.selectedCategoryId,
-            onCategorySelected = onCategorySelected
+            onCategorySelected = onCategorySelected,
+            onManageCategoriesClick = onManageCategoriesClick
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -326,7 +331,8 @@ fun ProductListContent(
 fun CategoryFilterRow(
     categories: List<Category>,
     selectedCategoryId: String?,
-    onCategorySelected: (String?) -> Unit
+    onCategorySelected: (String?) -> Unit,
+    onManageCategoriesClick: () -> Unit
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -349,6 +355,33 @@ fun CategoryFilterRow(
                 isSelected = selectedCategoryId == category.id,
                 onClick = { onCategorySelected(category.id) }
             )
+        }
+
+        // "Kelola Kategori" Pill Option
+        item {
+            Surface(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = onManageCategoriesClick),
+                shape = CircleShape,
+                color = WarmSurfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(1.dp, WarmBorder)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "⚙️ Kelola Kategori",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.3.sp
+                        ),
+                        color = CoffeePrimary
+                    )
+                }
+            }
         }
     }
 }

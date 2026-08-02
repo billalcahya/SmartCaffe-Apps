@@ -28,14 +28,19 @@ fun TransactionDto.toDomain(): Transaction {
     )
 }
 
-fun TransactionItemDto.toDomain(): TransactionItem = TransactionItem(
-    id = id ?: "",
-    productId = productId ?: "",
-    productName = productName ?: name ?: "Produk",
-    quantity = quantity ?: qty ?: 1,
-    price = price ?: 0.0,
-    subtotal = subtotal ?: ((price ?: 0.0) * (quantity ?: qty ?: 1))
-)
+fun TransactionItemDto.toDomain(): TransactionItem {
+    val q = quantity ?: qty ?: 1
+    val p = if (price != null && price > 0) price else if (subtotal != null && q > 0) subtotal / q else 0.0
+    val sub = subtotal ?: (p * q)
+    return TransactionItem(
+        id = id ?: "",
+        productId = productId ?: "",
+        productName = productName ?: name ?: "Produk",
+        quantity = q,
+        price = p,
+        subtotal = sub
+    )
+}
 
 fun CartItem.toRequestDto(): TransactionItemRequestDto = TransactionItemRequestDto(
     productId = productId,

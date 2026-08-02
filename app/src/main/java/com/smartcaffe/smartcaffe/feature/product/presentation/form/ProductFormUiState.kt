@@ -2,7 +2,9 @@ package com.smartcaffe.smartcaffe.feature.product.presentation.form
 
 import android.net.Uri
 import com.smartcaffe.smartcaffe.feature.category.domain.model.Category
+import com.smartcaffe.smartcaffe.feature.inventory.domain.model.RawMaterial
 import com.smartcaffe.smartcaffe.feature.product.domain.model.Product
+import com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem
 
 data class ProductFormUiState(
     val isLoading: Boolean = false,
@@ -19,5 +21,12 @@ data class ProductFormUiState(
     val price: String = "",
     val description: String = "",
     val stock: String = "0",
-    val imageUri: Uri? = null
+    val imageUri: Uri? = null,
+
+    // BOM Recipe fields
+    val recipeItems: List<RecipeItem> = emptyList(),
+    val availableRawMaterials: List<RawMaterial> = emptyList(),
+    val showAddRecipeDialog: Boolean = false,
+    val selectedRawMaterialId: String = "",
+    val recipeAmount: String = ""
 )

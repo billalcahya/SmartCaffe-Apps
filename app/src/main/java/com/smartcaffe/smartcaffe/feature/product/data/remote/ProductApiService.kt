@@ -5,6 +5,7 @@ import com.smartcaffe.smartcaffe.feature.product.data.dto.ProductDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -57,4 +58,21 @@ interface ProductApiService {
     suspend fun deleteProduct(
         @Path("id") id: String
     ): Response<BaseResponse<ProductDto>>
+
+    // Recipe BOM Endpoints
+    @GET("products/{productId}/recipe")
+    suspend fun getProductRecipe(
+        @Path("productId") productId: String
+    ): Response<BaseResponse<List<com.smartcaffe.smartcaffe.feature.product.data.dto.RecipeItemDto>>>
+
+    @POST("products/{productId}/recipe")
+    suspend fun saveProductRecipe(
+        @Path("productId") productId: String,
+        @Body request: com.smartcaffe.smartcaffe.feature.product.data.dto.SaveRecipeRequestDto
+    ): Response<BaseResponse<List<com.smartcaffe.smartcaffe.feature.product.data.dto.RecipeItemDto>>>
+
+    @DELETE("products/{productId}/recipe")
+    suspend fun deleteProductRecipe(
+        @Path("productId") productId: String
+    ): Response<BaseResponse<Unit>>
 }

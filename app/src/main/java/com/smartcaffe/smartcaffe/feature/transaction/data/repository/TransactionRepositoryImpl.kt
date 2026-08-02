@@ -125,4 +125,35 @@ class TransactionRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun voidTransaction(id: String): ApiResult<Unit> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = transactionApiService.voidTransaction(id)
+                if (response.isSuccessful) {
+                    val body = response.body()
+                    if (body?.success == true) {
+                        ApiResult.Success(Unit)
+                    } else {
+                        ApiResult.Error(body?.message ?: "Gagal membatalkan transaksi")
+                    }
+                } else {
+                    val errorMsg = try {
+                        val errorStr = response.errorBody()?.string()
+                        if (!errorStr.isNullOrBlank()) {
+                            val jsonObj = JsonParser.parseString(errorStr).asJsonObject
+                            jsonObj.get("message")?.asString ?: "Error ${response.code()}"
+                        } else {
+                            "Error ${response.code()}"
+                        }
+                    } catch (e: Exception) {
+                        "Error ${response.code()}"
+                    }
+                    ApiResult.Error(errorMsg, response.code())
+                }
+            } catch (e: Exception) {
+                ApiResult.Error(e.message ?: "Terjadi kesalahan")
+            }
+        }
+    }
 }

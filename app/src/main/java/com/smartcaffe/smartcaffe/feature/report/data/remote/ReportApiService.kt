@@ -11,12 +11,12 @@ interface ReportApiService {
 
     @GET("reports/daily")
     suspend fun getDailyReport(
-        @Query("date") date: String
+        @Query("date") date: String? = null
     ): Response<BaseResponse<DailyReportDto>>
 
     @GET("reports/monthly")
     suspend fun getMonthlyReport(
-        @Query("year") year: Int,
-        @Query("month") month: Int
+        @Query("year") year: Int? = null,
+        @Query("month") month: Int? = null
     ): Response<BaseResponse<MonthlyReportDto>>
 }

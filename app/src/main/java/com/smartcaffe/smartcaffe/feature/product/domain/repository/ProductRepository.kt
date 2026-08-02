@@ -20,4 +20,9 @@ interface ProductRepository {
     suspend fun updateProduct(id: String, product: Product, imageUri: Uri? = null): ApiResult<Product>
 
     suspend fun deleteProduct(id: String): ApiResult<Unit>
+
+    // Recipe BOM
+    suspend fun getProductRecipe(productId: String): ApiResult<List<com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem>>
+    suspend fun saveProductRecipe(productId: String, items: List<com.smartcaffe.smartcaffe.feature.product.data.dto.RecipeRequestItemDto>): ApiResult<List<com.smartcaffe.smartcaffe.feature.product.domain.model.RecipeItem>>
+    suspend fun deleteProductRecipe(productId: String): ApiResult<Unit>
 }

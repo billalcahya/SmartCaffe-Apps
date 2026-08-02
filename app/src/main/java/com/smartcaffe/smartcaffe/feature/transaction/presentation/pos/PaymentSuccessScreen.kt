@@ -58,6 +58,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.smartcaffe.smartcaffe.core.navigation.Screen
+import com.smartcaffe.smartcaffe.core.printer.PrintReceiptDialog
+import com.smartcaffe.smartcaffe.core.printer.ReceiptData
 import com.smartcaffe.smartcaffe.core.ui.theme.CoffeePrimary
 import com.smartcaffe.smartcaffe.core.ui.utils.toRupiahFormat
 import kotlin.random.Random
@@ -89,6 +91,7 @@ fun PaymentSuccessScreen(
 
     // Lightweight Confetti State (Auto Disappears after 3 seconds)
     var showConfetti by remember { mutableStateOf(true) }
+    var showPrintDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         isAnimated = true
@@ -255,7 +258,7 @@ fun PaymentSuccessScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { /* Print Receipt */ },
+                        onClick = { showPrintDialog = true },
                         modifier = Modifier
                             .weight(1f)
                             .height(46.dp),
@@ -352,6 +355,13 @@ fun PaymentSuccessScreen(
                 Spacer(modifier = Modifier.height(30.dp))
             }
         }
+    }
+
+    if (showPrintDialog && transaction != null) {
+        PrintReceiptDialog(
+            receiptData = ReceiptData.fromCompletedSummary(transaction),
+            onDismissRequest = { showPrintDialog = false }
+        )
     }
 }
 

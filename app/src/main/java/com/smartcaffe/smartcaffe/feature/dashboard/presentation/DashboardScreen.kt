@@ -539,7 +539,10 @@ fun PremiumDashboardContent(
                                 time = if (transaction.createdAt.isNotBlank()) transaction.createdAt else "Baru saja",
                                 price = transaction.totalAmount.toRupiahFormat(),
                                 status = "Completed",
-                                itemCount = transaction.itemCount
+                                itemCount = transaction.itemCount,
+                                onClick = {
+                                    navController.navigate(Screen.TransactionDetail.createRoute(transaction.id.toString()))
+                                }
                             )
                         }
                     } else {
@@ -820,14 +823,16 @@ fun RecentTransactionRow(
     time: String,
     price: String,
     status: String,
-    itemCount: Int = 1
+    itemCount: Int = 1,
+    onClick: () -> Unit = {}
 ) {
     val isCompleted = status.equals("Completed", ignoreCase = true) || status.equals("Sukses", ignoreCase = true)
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, PosBorder, RoundedCornerShape(16.dp)),
+            .border(1.dp, PosBorder, RoundedCornerShape(16.dp))
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = PosSurface),
         elevation = CardDefaults.cardElevation(1.dp)

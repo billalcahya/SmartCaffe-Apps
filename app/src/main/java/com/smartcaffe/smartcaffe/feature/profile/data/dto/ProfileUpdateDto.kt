@@ -1,4 +1,0 @@
-package com.smartcaffe.smartcaffe.feature.profile.data.dto
-
-class ProfileUpdateDto {
-}

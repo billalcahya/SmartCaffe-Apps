@@ -12,15 +12,23 @@ import com.smartcaffe.smartcaffe.feature.dashboard.data.remote.DashboardApiServi
 import com.smartcaffe.smartcaffe.feature.dashboard.data.repository.DashboardRepositoryImpl
 import com.smartcaffe.smartcaffe.feature.dashboard.domain.repository.DashboardRepository
 import com.smartcaffe.smartcaffe.feature.inventory.data.remote.InventoryApiService
+import com.smartcaffe.smartcaffe.feature.inventory.data.repository.InventoryRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.inventory.domain.repository.InventoryRepository
 import com.smartcaffe.smartcaffe.feature.product.data.remote.ProductApiService
 import com.smartcaffe.smartcaffe.feature.product.data.repository.ProductRepositoryImpl
 import com.smartcaffe.smartcaffe.feature.product.domain.repository.ProductRepository
 import com.smartcaffe.smartcaffe.feature.profile.data.remote.ProfileApiService
+import com.smartcaffe.smartcaffe.feature.profile.data.repository.ProfileRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.profile.domain.repository.ProfileRepository
 import com.smartcaffe.smartcaffe.feature.report.data.remote.ReportApiService
+import com.smartcaffe.smartcaffe.feature.report.data.repository.ReportRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.report.domain.repository.ReportRepository
 import com.smartcaffe.smartcaffe.feature.transaction.data.remote.TransactionApiService
 import com.smartcaffe.smartcaffe.feature.transaction.data.repository.TransactionRepositoryImpl
 import com.smartcaffe.smartcaffe.feature.transaction.domain.repository.TransactionRepository
 import com.smartcaffe.smartcaffe.feature.user.data.remote.UserApiService
+import com.smartcaffe.smartcaffe.feature.user.data.repository.UserRepositoryImpl
+import com.smartcaffe.smartcaffe.feature.user.domain.repository.UserRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -123,12 +131,43 @@ object RepositoryModule {
         return ProductRepositoryImpl(apiService, context)
     }
 
-
     @Provides
     @Singleton
     fun provideTransactionRepository(
         apiService: TransactionApiService
     ): TransactionRepository {
         return TransactionRepositoryImpl(apiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInventoryRepository(
+        apiService: InventoryApiService
+    ): InventoryRepository {
+        return InventoryRepositoryImpl(apiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideReportRepository(
+        apiService: ReportApiService
+    ): ReportRepository {
+        return ReportRepositoryImpl(apiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileRepository(
+        apiService: ProfileApiService
+    ): ProfileRepository {
+        return ProfileRepositoryImpl(apiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserRepository(
+        apiService: UserApiService
+    ): UserRepository {
+        return UserRepositoryImpl(apiService)
     }
 }

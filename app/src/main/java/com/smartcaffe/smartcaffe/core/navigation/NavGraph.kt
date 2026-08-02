@@ -17,14 +17,17 @@ import androidx.navigation.navArgument
 import com.smartcaffe.smartcaffe.MainViewModel
 import com.smartcaffe.smartcaffe.feature.auth.presentation.LoginScreen
 import com.smartcaffe.smartcaffe.feature.auth.presentation.SplashScreen
+import com.smartcaffe.smartcaffe.feature.category.presentation.CategoryListScreen
 import com.smartcaffe.smartcaffe.feature.dashboard.presentation.DashboardScreen
 import com.smartcaffe.smartcaffe.feature.product.presentation.form.ProductFormScreen
 import com.smartcaffe.smartcaffe.feature.product.presentation.list.ProductListScreen
 import com.smartcaffe.smartcaffe.feature.profile.presentation.ProfileScreen
 import com.smartcaffe.smartcaffe.feature.report.presentation.daily.DailyReportScreen
+import com.smartcaffe.smartcaffe.feature.report.presentation.monthly.MonthlyReportScreen
 import com.smartcaffe.smartcaffe.feature.transaction.presentation.detail.TransactionDetailScreen
 import com.smartcaffe.smartcaffe.feature.transaction.presentation.history.TransactionHistoryScreen
 import com.smartcaffe.smartcaffe.feature.transaction.presentation.pos.PosScreen
+import com.smartcaffe.smartcaffe.feature.user.presentation.UserListScreen
 
 @Composable
 fun SmartCafeNavGraph(
@@ -79,6 +82,14 @@ fun SmartCafeNavGraph(
                 ProductListScreen(navController = navController)
             }
 
+            composable(Screen.CategoryList.route) {
+                CategoryListScreen(navController = navController)
+            }
+
+            composable(Screen.Inventory.route) {
+                com.smartcaffe.smartcaffe.feature.inventory.presentation.InventoryScreen(navController = navController)
+            }
+
             composable(
                 route = Screen.ProductForm.route,
                 arguments = listOf(
@@ -112,8 +123,16 @@ fun SmartCafeNavGraph(
                 DailyReportScreen(navController = navController)
             }
 
+            composable(Screen.ReportMonthly.route) {
+                MonthlyReportScreen(navController = navController)
+            }
+
             composable(Screen.Profile.route) {
                 ProfileScreen(navController = navController)
+            }
+
+            composable(Screen.UserList.route) {
+                UserListScreen(navController = navController)
             }
 
             composable(Screen.Checkout.route) { backStackEntry ->
