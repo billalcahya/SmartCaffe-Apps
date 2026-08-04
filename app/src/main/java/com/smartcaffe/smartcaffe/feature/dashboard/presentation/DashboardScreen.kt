@@ -83,6 +83,8 @@ import com.smartcaffe.smartcaffe.core.navigation.Screen
 import com.smartcaffe.smartcaffe.core.ui.components.EmptyScreen
 import com.smartcaffe.smartcaffe.core.ui.components.ErrorScreen
 import com.smartcaffe.smartcaffe.core.ui.components.LoadingScreen
+import com.smartcaffe.smartcaffe.core.ui.components.SmartCafeTopBar
+import com.smartcaffe.smartcaffe.core.ui.theme.CharcoalTextPrimary
 import com.smartcaffe.smartcaffe.feature.dashboard.domain.model.DashboardData
 import com.smartcaffe.smartcaffe.feature.dashboard.domain.model.RecentTransaction
 import com.smartcaffe.smartcaffe.feature.dashboard.domain.model.TopProduct
@@ -113,9 +115,20 @@ fun DashboardScreen(
     Scaffold(
         containerColor = PosBackground,
         topBar = {
-            DashboardTopBar(
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = { viewModel.refreshDashboard() }
+            SmartCafeTopBar(
+                title = "Smart POS",
+                actions = {
+                    IconButton(
+                        onClick = { viewModel.refreshDashboard() },
+                        enabled = !uiState.isRefreshing
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh API Data",
+                            tint = CharcoalTextPrimary
+                        )
+                    }
+                }
             )
         }
     ) { padding ->
@@ -141,98 +154,6 @@ fun DashboardScreen(
     }
 }
 
-// 1. Top App Bar (~64dp height)
-@Composable
-fun DashboardTopBar(
-    isRefreshing: Boolean = false,
-    onRefresh: () -> Unit = {}
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .shadow(2.dp, spotColor = Color.Black.copy(alpha = 0.04f)),
-        color = PosSurface
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Left: Hamburger Menu + "Smart POS"
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { /* Open menu */ }) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Menu",
-                        tint = PosTextDark
-                    )
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Smart POS",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        letterSpacing = (-0.3).sp
-                    ),
-                    color = PosTextDark
-                )
-            }
-
-            // Right: Station info + Refresh + Profile Avatar
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onRefresh, enabled = !isRefreshing) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Refresh API Data",
-                        tint = PosTextDark
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "Station 01",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        ),
-                        color = PosTextDark
-                    )
-                    Text(
-                        text = "Premium Cafe",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.sp
-                        ),
-                        color = PosTextGrey
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .border(1.dp, PosBorder, CircleShape)
-                        .background(PosBackground),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Profile",
-                        tint = PosTextDark,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        }
-    }
-}
 
 // Single Screen Main Scroll Content bound directly to API DashboardData
 @Composable

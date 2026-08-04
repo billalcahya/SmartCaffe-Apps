@@ -1,8 +1,10 @@
 package com.smartcaffe.smartcaffe.core.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ fun SmartCafeTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     showProfileAvatar: Boolean = true,
+    actions: (@Composable RowScope.() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -56,7 +59,7 @@ fun SmartCafeTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left: Icon + Title (Matching DashboardTopBar Exactly)
+            // Left: Icon + Title
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
                     IconButton(onClick = onBack) {
@@ -89,26 +92,33 @@ fun SmartCafeTopBar(
                 )
             }
 
-            // Right: Profile Avatar Badge (Matching DashboardTopBar Exactly)
-            if (showProfileAvatar) {
-                Surface(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape),
-                    shape = CircleShape,
-                    color = WarmSurfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, WarmBorder)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
+            // Right: Optional actions + Profile Avatar Badge
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (actions != null) {
+                    actions()
+                    Spacer(modifier = Modifier.width(4.dp))
+                }
+
+                if (showProfileAvatar) {
+                    Surface(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape),
+                        shape = CircleShape,
+                        color = WarmSurfaceVariant,
+                        border = BorderStroke(1.dp, WarmBorder)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Person,
-                            contentDescription = "User Profile",
-                            tint = CoffeePrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Person,
+                                contentDescription = "User Profile",
+                                tint = CoffeePrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
